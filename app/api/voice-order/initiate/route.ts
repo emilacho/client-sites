@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server"
+import { cocinaAbierta, mensajeDeCerrado } from "@/lib/horario"
 import { getSupabaseAdmin } from "@/lib/supabase"
 import { telefonoCanonico } from "@/lib/telefono"
 
@@ -56,6 +57,11 @@ export async function POST(req: NextRequest) {
       { ok: false, error: "invalid_phone" },
       { status: 400 },
     )
+  }
+
+  // 27-dic · Emilio: la voz con el MISMO horario que la web. Fuera de horario no se llama ni se guarda nada.
+  if (!cocinaAbierta()) {
+    return Response.json({ ok: false, error: "local_cerrado", message: mensajeDeCerrado() }, { status: 409 })
   }
 
   const supa = getSupabaseAdmin()

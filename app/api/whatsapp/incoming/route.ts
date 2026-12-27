@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server"
 import { cabecerasInternas } from "@/lib/llave-interna"
+import { cocinaAbierta, HORARIO_TEXTO, mensajeDeCerrado } from "@/lib/horario"
 import { origenPropio } from "@/lib/origen"
 import { getSupabaseAdmin } from "@/lib/supabase"
 import { firmaValida, direccionVerificada } from "@/lib/whatsapp/firma"
@@ -116,6 +117,15 @@ export async function POST(req: NextRequest) {
     .limit(1)
     .maybeSingle()
 
+  // 27-dic · Emilio: WhatsApp con el MISMO horario que la web. Un pedido a medias que sigue fuera de horario
+  // no se completa: se cancela (para que no reviva otro día con un mensaje suelto) y se responde con el horario.
+  if (pendingOrder && !cocinaAbierta()) {
+    await supa.from("orders").update({ status: "CANCELLED" }).eq("id", pendingOrder.id)
+    return twimlResponse(
+      `Tu pedido ${pendingOrder.order_code} no se pudo completar. ${mensajeDeCerrado()} Cuando abramos, pídelo de nuevo en naufrago.ec.`,
+    )
+  }
+
   if (pendingOrder?.status === "PENDING_LOCATION") {
     return handleLocationShare(pendingOrder.order_code, lat, lng)
   }
@@ -138,7 +148,8 @@ export async function POST(req: NextRequest) {
     // contestar nada, porque encima parece que lo ignoraron.
     //
     // Se le dice la verdad y se le da una salida que SÍ funciona.
-    "Hola · este número responde automáticamente, no lo lee una persona. Para hacer tu pedido entra a naufrago.ec · si ya tienes uno en curso, sigue su estado en el enlace que te enviamos al confirmarlo.",
+    // 27-dic · se agrega el horario: fuera de él la web no recibe pedidos.
+    `Hola · este número responde automáticamente, no lo lee una persona. Para hacer tu pedido entra a naufrago.ec (atendemos ${HORARIO_TEXTO}) · si ya tienes uno en curso, sigue su estado en el enlace que te enviamos al confirmarlo.`,
   )
 }
 
