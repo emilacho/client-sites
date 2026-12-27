@@ -19,7 +19,7 @@ const NAUFRAGO_OPENING = [
   // Schema · usa formato OpeningHoursSpecification array
   {
     "@type": "OpeningHoursSpecification" as const,
-    dayOfWeek: ["Thursday", "Friday", "Saturday", "Sunday", "Monday"],
+    dayOfWeek: ["Thursday", "Friday", "Saturday", "Sunday"],
     // R162 · también sale de `lib/horario.ts` · antes decía 09:00-17:00
     // a mano y Google mostraba un horario que el sitio no cumplía.
     opens: `${String(COCINA_ABRE_H).padStart(2, "0")}:00`,

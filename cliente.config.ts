@@ -62,11 +62,11 @@ export const cliente: ClienteConfig = {
   // R162 · el horario sale de `lib/horario.ts` · acá ya no se escribe a
   // mano. Antes este bloque decía 9-17 mientras las preguntas frecuentes
   // decían 11-22: el cartel de "abierto" y el texto se contradecían.
-  schedule: "Jueves a Lunes · 7:00 AM – 3:00 PM",
-  scheduleShort: "Jue–Lun · 7am–3pm",
+  schedule: "Jueves a Domingo · 8:00 AM – 2:00 PM",
+  scheduleShort: "Jue–Dom · 8am–2pm",
   businessHours: {
     0: [COCINA_ABRE_H, COCINA_CIERRA_H],  // Domingo
-    1: [COCINA_ABRE_H, COCINA_CIERRA_H],  // Lunes
+    1: null,                              // Lunes · cerrado
     2: null,                              // Martes · cerrado
     3: null,                              // Miércoles · cerrado
     4: [COCINA_ABRE_H, COCINA_CIERRA_H],  // Jueves
@@ -74,7 +74,7 @@ export const cliente: ClienteConfig = {
     6: [COCINA_ABRE_H, COCINA_CIERRA_H],  // Sábado
   },
   positioningStatement:
-    "Náufrago es la cocina costera de Olón que transforma el marisco más fresco de la zona en ceviches y encebollados con alma de playa — servidos directo a tu puerta de jueves a lunes, para que cada bocado sepa a mar recién salido.",
+    "Náufrago es la cocina costera de Olón que transforma el marisco más fresco de la zona en ceviches y encebollados con alma de playa — servidos directo a tu puerta de jueves a domingo, para que cada bocado sepa a mar recién salido.",
   taglineHero: "Fresco como recién salido del mar",
   followersCount: 1218,
 }

@@ -1,9 +1,9 @@
 /**
- * horario.test.ts · R162
+ * horario.test.ts · R162 · actualizado 27-dic
  *
- * El horario nuevo · 7:00 a 15:00, cerrado martes y miércoles.
- * Y lo que importa: que el cierre se decida con la hora DE LA COCINA,
- * no con el reloj de quien mira la página desde otro país.
+ * El horario de Emilio (27-dic 16:04 Zúrich): jueves a domingo, 8:00 a 14:00;
+ * cerrado lunes, martes y miércoles. Y lo que importa: que el cierre se decida
+ * con la hora DE LA COCINA, no con el reloj de quien mira la página desde otro país.
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import {
@@ -29,109 +29,108 @@ afterEach(() => vi.useRealTimers())
 
 const congelar = (d: Date) => { vi.useFakeTimers(); vi.setSystemTime(d) }
 
-describe("el horario que puso Emilio · R162", () => {
-  it("abre a las 7 y cierra a las 15", () => {
-    expect(COCINA_ABRE_H).toBe(7)
-    expect(COCINA_CIERRA_H).toBe(15)
+// 2026-12-27 domingo · 28 lunes · 29 martes · 30 miércoles · 31 jueves · 2027-01-01 viernes · 02 sábado
+describe("el horario que puso Emilio · 27-dic", () => {
+  it("abre a las 8 y cierra a las 14", () => {
+    expect(COCINA_ABRE_H).toBe(8)
+    expect(COCINA_CIERRA_H).toBe(14)
   })
 
-  it("cierra martes y miércoles", () => {
-    expect([...DIAS_CERRADOS]).toEqual([2, 3])
+  it("cierra lunes, martes y miércoles", () => {
+    expect([...DIAS_CERRADOS]).toEqual([1, 2, 3])
   })
 
   it("el texto que lee el cliente dice lo mismo", () => {
-    expect(HORARIO_TEXTO).toBe("jueves a lunes de 7:00 a 15:00")
+    expect(HORARIO_TEXTO).toBe("jueves a domingo de 8:00 a 14:00")
   })
 })
 
-describe("¿está abierta la cocina? · R162 (el horario de siempre, ya inaugurado)", () => {
-  // 2026-11-30 es lunes · 01-dic martes · 02-dic miércoles · 03-dic jueves (24-nov: fechas después de la inauguración; antes, todo cerrado)
-  it("lunes a las 10 de la mañana · abierto", () => {
-    congelar(enGuayaquil("2026-11-30", 10))
+describe("¿está abierta la cocina? · el horario de cada semana", () => {
+  it("jueves a las 7:59 · todavía cerrado", () => {
+    congelar(enGuayaquil("2026-12-31", 7, 59))
+    expect(cocinaAbiertaCon("", [])).toBe(false)
+  })
+
+  it("jueves a las 8:00 en punto · abre", () => {
+    congelar(enGuayaquil("2026-12-31", 8, 0))
     expect(cocinaAbiertaCon("", [])).toBe(true)
   })
 
-  it("lunes a las 6 de la mañana · todavía cerrado", () => {
-    congelar(enGuayaquil("2026-11-30", 6, 59))
-    expect(cocinaAbiertaCon("", [])).toBe(false)
-  })
-
-  it("justo a las 7 en punto · abre", () => {
-    congelar(enGuayaquil("2026-11-30", 7, 0))
+  it("a las 13:59 todavía se puede pedir", () => {
+    congelar(enGuayaquil("2026-12-31", 13, 59))
     expect(cocinaAbiertaCon("", [])).toBe(true)
   })
 
-  it("a las 14:59 todavía se puede pedir", () => {
-    congelar(enGuayaquil("2026-11-30", 14, 59))
-    expect(cocinaAbiertaCon("", [])).toBe(true)
-  })
-
-  it("a las 15:00 en punto ya no", () => {
-    congelar(enGuayaquil("2026-11-30", 15, 0))
+  it("a las 14:00 en punto ya no", () => {
+    congelar(enGuayaquil("2026-12-31", 14, 0))
     expect(cocinaAbiertaCon("", [])).toBe(false)
   })
 
-  it("martes al mediodía · cerrado aunque sea plena hora de almuerzo", () => {
-    congelar(enGuayaquil("2026-12-01", 12))
-    expect(cocinaAbiertaCon("", [])).toBe(false)
-  })
-
-  it("miércoles al mediodía · cerrado", () => {
-    congelar(enGuayaquil("2026-12-02", 12))
-    expect(cocinaAbiertaCon("", [])).toBe(false)
-  })
-
-  it("jueves al mediodía · vuelve a abrir", () => {
-    congelar(enGuayaquil("2026-12-03", 12))
-    expect(cocinaAbiertaCon("", [])).toBe(true)
-  })
-
-  it("manda la hora de la COCINA, no la de quien mira", () => {
-    // 2026-11-30 03:00 UTC = domingo 29-nov 22:00 en Guayaquil · cerrado acá,
-    // aunque en el reloj UTC ya sea lunes de madrugada.
-    congelar(new Date("2026-11-30T03:00:00Z"))
-    expect(cocinaAbiertaCon("", [])).toBe(false)
-  })
-})
-
-describe("abrimos pronto, sin fecha · 24-nov (Emilio 20:05 Zúrich)", () => {
-  it("hoy no hay fecha: la constante es null y no queda ningún miércoles extra", () => {
-    expect(INAUGURACION).toBeNull()
-    expect([...DIAS_EXTRA_ABIERTOS]).toEqual([])
-  })
-
-  it("sin fecha no se puede pedir: ni el miércoles 25 a las 7:00 (ya no abre sola), ni el jueves 26 al mediodía, ni en un año", () => {
-    for (const d of [enGuayaquil("2026-11-25", 7, 0), enGuayaquil("2026-11-26", 12), enGuayaquil("2027-11-25", 10)]) {
-      congelar(d)
-      expect(antesDeLaInauguracion()).toBe(true)
-      expect(cocinaAbierta()).toBe(false)
+  it("viernes, sábado y domingo al mediodía · abierto", () => {
+    for (const dia of ["2027-01-01", "2027-01-02", "2026-12-27"]) {
+      congelar(enGuayaquil(dia, 12))
+      expect(cocinaAbiertaCon("", [])).toBe(true)
     }
   })
 
-  it("el aviso no tiene fecha ni hora", () => {
-    expect(avisoDeLaInauguracion()).toBe("Muy pronto abrimos en Guayaquil · te esperamos")
-    expect(avisoDeLaInauguracion()).not.toMatch(/\d/)
+  it("domingo a las 14:00 · cerrado", () => {
+    congelar(enGuayaquil("2026-12-27", 14, 0))
+    expect(cocinaAbiertaCon("", [])).toBe(false)
   })
 
-  it("el mensaje al intentar pedir tampoco", () => {
-    expect(mensajeDeCerrado(Date.parse("2026-11-26T17:00:00Z"))).toBe("Muy pronto abrimos en Guayaquil. ¡Te esperamos!")
+  it("lunes, martes y miércoles al mediodía · cerrado", () => {
+    for (const dia of ["2026-12-28", "2026-12-29", "2026-12-30"]) {
+      congelar(enGuayaquil(dia, 12))
+      expect(cocinaAbiertaCon("", [])).toBe(false)
+    }
+  })
+
+  it("manda la hora de la COCINA, no la de quien mira", () => {
+    // 2027-01-01 03:00 UTC = jueves 31-dic 22:00 en Guayaquil · cerrado acá,
+    // aunque en el reloj UTC ya sea viernes de madrugada.
+    congelar(new Date("2027-01-01T03:00:00Z"))
+    expect(cocinaAbiertaCon("", [])).toBe(false)
+    // 2027-01-04 13:30 UTC = lunes 4-ene 8:30 en Guayaquil · lunes cerrado.
+    congelar(new Date("2027-01-04T13:30:00Z"))
+    expect(cocinaAbiertaCon("", [])).toBe(false)
   })
 })
 
-describe("cuando Emilio dé la fecha · la misma constante con una fecha", () => {
-  const FECHA = "2026-11-25T12:00:00Z" // ejemplo: miércoles 25-nov · 7:00 en Guayaquil
+describe("pedidos abiertos · 27-dic (Emilio 16:04 Zúrich)", () => {
+  it("ya no hay cierre de inauguración ni días extra", () => {
+    expect(INAUGURACION).toBe("")
+    expect([...DIAS_EXTRA_ABIERTOS]).toEqual([])
+  })
+
+  it("con la constante real: abre en horario y cierra fuera", () => {
+    congelar(enGuayaquil("2026-12-31", 10))
+    expect(antesDeLaInauguracion()).toBe(false)
+    expect(cocinaAbierta()).toBe(true)
+    congelar(enGuayaquil("2026-12-30", 10))
+    expect(cocinaAbierta()).toBe(false)
+  })
+
+  it("el mensaje de cerrado dice el horario nuevo, sin el viejo ni el aviso de inauguración", () => {
+    const m = mensajeDeCerrado(enGuayaquil("2026-12-28", 10).getTime())
+    expect(m).toBe("Estamos cerrados · atendemos jueves a domingo de 8:00 a 14:00. ¡Te esperamos!")
+    expect(m).not.toMatch(/lunes de|7:00|15:00|Muy pronto/)
+  })
+})
+
+describe("si algún día vuelve una fecha de apertura · la misma constante con una fecha", () => {
+  const FECHA = "2026-11-25T13:00:00Z" // ejemplo: miércoles 25-nov · 8:00 en Guayaquil
   const MIERCOLES = ["2026-11-25"]
 
-  it("antes de la hora, cerrado aunque sea día y hora de atención (lunes 23-nov a las 10)", () => {
-    congelar(enGuayaquil("2026-11-23", 10))
+  it("antes de la hora, cerrado aunque sea día y hora de atención (domingo 22-nov a las 10)", () => {
+    congelar(enGuayaquil("2026-11-22", 10))
     expect(antesDeLaInauguracion(Date.now(), FECHA)).toBe(true)
     expect(cocinaAbiertaCon(FECHA, MIERCOLES)).toBe(false)
   })
 
-  it("a las 6:59 todavía no; a las 7:00 en punto abre solo", () => {
-    congelar(enGuayaquil("2026-11-25", 6, 59))
+  it("a las 7:59 todavía no; a las 8:00 en punto abre solo", () => {
+    congelar(enGuayaquil("2026-11-25", 7, 59))
     expect(cocinaAbiertaCon(FECHA, MIERCOLES)).toBe(false)
-    congelar(enGuayaquil("2026-11-25", 7, 0))
+    congelar(enGuayaquil("2026-11-25", 8, 0))
     expect(antesDeLaInauguracion(Date.now(), FECHA)).toBe(false)
     expect(cocinaAbiertaCon(FECHA, MIERCOLES)).toBe(true)
   })
@@ -148,18 +147,19 @@ describe("cuando Emilio dé la fecha · la misma constante con una fecha", () =>
   })
 
   it("el aviso y el mensaje salen de la fecha", () => {
-    expect(avisoDeLaInauguracion(FECHA)).toBe("Inauguramos el miércoles 25 de noviembre · pedidos desde las 7:00")
+    expect(avisoDeLaInauguracion(FECHA)).toBe("Inauguramos el miércoles 25 de noviembre · pedidos desde las 8:00")
     expect(mensajeDeCerrado(Date.parse("2026-11-24T17:00:00Z"), FECHA)).toBe(
-      "Inauguramos el miércoles 25 de noviembre · pedidos desde las 7:00. ¡Te esperamos!",
+      "Inauguramos el miércoles 25 de noviembre · pedidos desde las 8:00. ¡Te esperamos!",
     )
     expect(mensajeDeCerrado(Date.parse("2026-12-01T17:00:00Z"), FECHA)).toBe(
-      "Estamos cerrados · atendemos jueves a lunes de 7:00 a 15:00. ¡Te esperamos!",
+      "Estamos cerrados · atendemos jueves a domingo de 8:00 a 14:00. ¡Te esperamos!",
     )
   })
 
-  it("ya inaugurado (\"\"): sin cierre ni aviso, manda el horario de siempre", () => {
-    congelar(enGuayaquil("2026-11-30", 10))
-    expect(antesDeLaInauguracion(Date.now(), "")).toBe(false)
-    expect(cocinaAbiertaCon("", [])).toBe(true)
+  it("sin fecha (null) no se puede pedir y el aviso no tiene números", () => {
+    congelar(enGuayaquil("2026-12-31", 10))
+    expect(antesDeLaInauguracion(Date.now(), null)).toBe(true)
+    expect(cocinaAbiertaCon(null, [])).toBe(false)
+    expect(avisoDeLaInauguracion(null)).toBe("Muy pronto abrimos en Guayaquil · te esperamos")
   })
 })

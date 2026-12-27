@@ -19,16 +19,19 @@
  * cambiar el horario es cambiar dos números en este archivo.
  */
 
-/** Hora a la que abre la cocina · 7 = 7 de la mañana. */
-export const COCINA_ABRE_H = 7
-/** Hora a la que cierra · 15 = 3 de la tarde. */
-export const COCINA_CIERRA_H = 15
+/* Emilio, 27-dic 16:04 Zúrich: «necesitamos activar la página de Náufrago para los pedidos,
+ * el horario es de 8 am a 14 pm de jueves a domingos». Antes: jueves a lunes, 7:00 a 15:00. */
 
-/** Días cerrados · 0=domingo … 6=sábado. Martes y miércoles. */
-export const DIAS_CERRADOS = [2, 3] as const
+/** Hora a la que abre la cocina · 8 = 8 de la mañana. */
+export const COCINA_ABRE_H = 8
+/** Hora a la que cierra · 14 = 2 de la tarde (a las 14:00 en punto ya no se pide). */
+export const COCINA_CIERRA_H = 14
 
-export const DIAS_ABIERTO = "jueves a lunes"
-export const DIAS_CERRADO = "martes y mi\u00e9rcoles"
+/** Días cerrados · 0=domingo … 6=sábado. Lunes, martes y miércoles. */
+export const DIAS_CERRADOS = [1, 2, 3] as const
+
+export const DIAS_ABIERTO = "jueves a domingo"
+export const DIAS_CERRADO = "lunes a mi\u00e9rcoles"
 
 /** "7:00" · "15:00" */
 export const ABRE_TEXTO = `${COCINA_ABRE_H}:00`
@@ -80,8 +83,9 @@ export const APERTURA_TEMPORAL_HASTA = "2026-11-04T21:04:00Z"
  *    NO se puede pedir y el aviso dice «Muy pronto abrimos en Guayaquil». No se abre sola.
  *  - Una fecha ISO (p. ej. "2026-12-03T12:00:00Z" = jueves 3-dic, 7:00 en Guayaquil) · cerrado hasta ese
  *    instante, aviso con la fecha, y a esa hora se abre SOLO con el horario de siempre.
- *  - `""` · ya inauguramos: sin cierre ni aviso. */
-export const INAUGURACION: string | null = null
+ *  - `""` · ya inauguramos: sin cierre ni aviso.
+ *  27-dic: `""` · Emilio abre los pedidos (jueves a domingo, 8:00 a 14:00). */
+export const INAUGURACION: string | null = ""
 
 /** Fechas de la cocina (AAAA-MM-DD) que abren aunque caigan en DIAS_CERRADOS (p. ej. si se inaugura un miércoles).
  *  24-nov: vacío · se quitó la apertura del miércoles 25. */
