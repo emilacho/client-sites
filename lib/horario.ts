@@ -33,7 +33,7 @@ export const DIAS_CERRADOS = [1, 2, 3] as const
 export const DIAS_ABIERTO = "jueves a domingo"
 export const DIAS_CERRADO = "lunes a mi\u00e9rcoles"
 
-/** "7:00" · "15:00" */
+/** "8:00" · "14:00" */
 export const ABRE_TEXTO = `${COCINA_ABRE_H}:00`
 export const CIERRA_TEXTO = `${COCINA_CIERRA_H}:00`
 

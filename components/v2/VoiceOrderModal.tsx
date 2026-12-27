@@ -113,7 +113,9 @@ export function VoiceOrderModal({ open, onClose }: VoiceOrderModalProps) {
         setState({
           kind: "error",
           message:
-            data.error === "invalid_phone"
+            data.error === "local_cerrado" && typeof data.message === "string"
+              ? data.message
+              : data.error === "invalid_phone"
               ? "WhatsApp inválido · revisá el número"
               : "No pudimos coordinar la llamada · intentá de nuevo",
         })

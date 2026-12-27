@@ -5,6 +5,7 @@ import type {
 } from "@/lib/schemas"
 import type { NextRequest } from "next/server"
 import { cabecerasInternas, llamadaInterna } from "@/lib/llave-interna"
+import { cocinaAbierta, mensajeDeCerrado } from "@/lib/horario"
 import { origenPropio, origenPublico } from "@/lib/origen"
 import { getSupabaseAdmin } from "@/lib/supabase"
 import {
@@ -123,6 +124,11 @@ export async function POST(req: NextRequest) {
       error: "wrong_status",
       message: `Order ${orderCode} en status ${order.status} · esperaba CONFIRMED.`,
     })
+  }
+
+  // ─── 27-dic · Emilio: mismo horario que la web. Fuera de horario no se cotiza ni se despacha motorizado.
+  if (!cocinaAbierta()) {
+    return Response.json({ ok: false, error: "local_cerrado", message: mensajeDeCerrado() }, { status: 409 })
   }
 
   // ─── Validación ubicación

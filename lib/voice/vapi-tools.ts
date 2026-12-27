@@ -1,6 +1,7 @@
 import "server-only"
 import { getSupabaseAdmin } from "@/lib/supabase"
 import { generateOrderCode } from "@/lib/checkout/order-code"
+import { cocinaAbierta, mensajeDeCerrado } from "@/lib/horario"
 import {
   searchMenu,
   getMenuItemById,
@@ -297,6 +298,11 @@ export async function handleConfirmOrder(
         message: "Pedido ya confirmado · esperando ubicación por WhatsApp.",
       }
     }
+  }
+
+  // 27-dic · Emilio: mismo horario que la web. Si la llamada se alarga y pasa la hora de cierre, el pedido no entra.
+  if (!cocinaAbierta()) {
+    return { ok: false, error: "local_cerrado", message: mensajeDeCerrado() }
   }
 
   const orderCode = generateOrderCode()
