@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: "¿Qué tan fresco es el producto?",
-    a: "Tan fresco como la pesca del día. Si no llegó del mar hoy, no sale a tu mesa — esa es la regla. Por eso abrimos jueves a lunes: cuando el mar trabaja, nosotros también.",
+    a: "Tan fresco como la pesca del día. Si no llegó del mar hoy, no sale a tu mesa — esa es la regla. Por eso abrimos jueves a domingo: cuando el mar trabaja, nosotros también.",
   },
 ]
 

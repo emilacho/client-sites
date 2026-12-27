@@ -390,7 +390,7 @@ function CartFooter() {
   const showBreakdown =
     cart.discountUsd > 0 || shippingPrice > 0 || cart.tipUsd > 0
   // R162 · con la cocina cerrada no se puede pedir · Emilio, 04-sep.
-  // El estado se recalcula cada minuto para que a las 15:00 en punto la
+  // El estado se recalcula cada minuto para que a la hora de cierre (14:00) la
   // pantalla se cierre sola sin que nadie recargue.
   const [abierto, setAbierto] = useState(true)
   const [porInaugurar, setPorInaugurar] = useState(false)
@@ -897,7 +897,8 @@ function CartFooter() {
                   }
             }
           >
-            {buttonsDisabled ? "CERRADO" : "PEDIR"}
+            {/* 27-dic · «CERRADO» solo con la cocina cerrada; con la canoa vacía en horario sigue «PEDIR» (deshabilitado). */}
+            {!abierto ? "CERRADO" : "PEDIR"}
           </span>
         </button>
       ) : shipping.kind === "address" ? (
